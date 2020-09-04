@@ -11,4 +11,8 @@
   * [ServiceDiscovery](https://github.com/minbox-projects/message-pipe/wiki/ServiceDiscovery)
   * [ClientLoadBalanceStrategy](https://github.com/minbox-projects/message-pipe/wiki/ClientLoadBalanceStrategy)
   * [RequestIdGenerator](https://github.com/minbox-projects/message-pipe/wiki/RequestIdGenerator)
-
+  * [PushMessageEvent](https://github.com/minbox-projects/message-pipe/wiki/PushMessageEvent)
+* Client
+  * [RegistrarService](https://github.com/minbox-projects/message-pipe/wiki/RegistrarService)
+  * [ClientConfiguration](https://github.com/minbox-projects/message-pipe/wiki/ClientConfiguration)
+  * [MessageProcessor](https://github.com/minbox-projects/message-pipe/wiki/MessageProcessor)
