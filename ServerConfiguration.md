@@ -26,6 +26,8 @@ public ServerConfiguration serverConfiguration() {
 
 配置服务端（`Server`）的端口号，该端口号主要是用于客户端（`Client`）配置注册时使用。
 
+默认端口号：5200。
+
 > 注意事项：该配置参数并不是项目启动时的HTTP端口号，而是内部grpc服务端的端口号。
 
 ### expiredPoolSize
@@ -34,7 +36,7 @@ public ServerConfiguration serverConfiguration() {
 
 ### expiredExcludeThresholdSeconds
 
-配置检查客户端是否过期的时间阀值，单位：秒。
+配置检查客户端是否过期的时间阀值，单位：秒，默认值：30秒。
 
 如果客户端 **上一次心跳** 发送 **心跳的时间** 距离 **当前时间** 的间隔秒值大于`expiredExcludeThresholdSeconds`阀值时，会根据之前客户端的上下线状态进行修改目前状态值。
 
@@ -42,4 +44,10 @@ public ServerConfiguration serverConfiguration() {
 
 ### checkClientExpiredIntervalSeconds
 
+配置每次检查客户端过期的时间间隔，单位：秒，默认值：10秒。
+
 ### maxMessagePipeCount
+
+配置服务端所支持的最大消息管道的数量，如果超出该配置数量后，在建立新的消息管道时会抛出检查异常。
+
+默认值：100。
