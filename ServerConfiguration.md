@@ -30,7 +30,15 @@ public ServerConfiguration serverConfiguration() {
 
 ### expiredPoolSize
 
+如果服务端启动时采用的grpc方式，会同时启动一个客户端过期检查的子线程，该配置参数则是配置过期检查线程池的线程数量。
+
 ### expiredExcludeThresholdSeconds
+
+配置检查客户端是否过期的时间阀值，单位：秒。
+
+如果客户端 **上一次心跳** 发送 **心跳的时间** 距离 **当前时间** 的间隔秒值大于`expiredExcludeThresholdSeconds`阀值时，会根据之前客户端的上下线状态进行修改目前状态值。
+
+> 如果客户端`10.0.0.1:5201`上一次发送心跳的时间为：2020-9-5 18:42:00，而检查线程执行时的时间为：2020-9-5 18:42:59，时间间隔为59秒，由于之前客户端一直在发送心跳所以状态为 **上线**，59秒如果超出了时间阀值，那么当前这个客户端的状态就会修改为 **下线**
 
 ### checkClientExpiredIntervalSeconds
 
