@@ -24,6 +24,10 @@ public ServerConfiguration serverConfiguration() {
 
 ### serverPort
 
+配置服务端（`Server`）的端口号，该端口号主要是用于客户端（`Client`）配置注册时使用。
+
+> 注意事项：该配置参数并不是项目启动时的HTTP端口号，而是内部grpc服务端的端口号。
+
 ### expiredPoolSize
 
 ### expiredExcludeThresholdSeconds
