@@ -95,10 +95,65 @@ public class MessagePipeServerConfiguration {
 
 
 
-### 3. 客户端负载均衡
+### 3. 客户端负载均衡策略
+
+服务端（`Server`）在分发消息时会查询消息管道（`MessagePipe`）所绑定的客户端列表，如果存在多个客户端时会根据配置的负载均衡策略来获取目标分发消息的客户端详情。
+
+负载均衡策略是通过实现`ClientLoadBalanceStrategy`接口来完成的，默认采用的随机方式（`RandomWeightedStrategy`）的负载均衡策略。
+
+#### 3.1 自定义负载策略
+
+通过实现`ClientLoadBalanceStrategy`接口即可完成自定义策略，如下所示：
+
+```java
+/**
+ * 平滑负载均衡策略
+ *
+ * @author 恒宇少年
+ */
+public class SmoothClientLoadBalanceStrategy implements ClientLoadBalanceStrategy {
+    @Override
+    public ClientInformation lookup(List<ClientInformation> clients) throws MessagePipeException {
+        if (!ObjectUtils.isEmpty(clients)) {
+            // 实现平滑过渡负载均衡策略逻辑
+        }
+        // 不存在符合的客户端时，可以返回null
+        return null;
+    }
+}
+```
+
+#### 3.2 使用自定义负载策略
+
+```java
+@Bean
+public MessagePipeConfiguration messagePipeConfiguration() {
+    MessagePipeConfiguration configuration = MessagePipeConfiguration.defaultConfiguration();
+    configuration
+            // 使用自定义的客户端负载均衡策略
+            .setLoadBalanceStrategy(new SmoothClientLoadBalanceStrategy())
+    return configuration;
+}
+```
+
+> `MessagePipeConfiguration#setLoadBalanceStrategy`方法可以通过直接new实例设置也可以通过IOC注入的方式设置。
 
 ### 4. 请求ID生成器
 
+服务端（`Server`）每次发送消息到客户端（`Client`）时都会产生一个请求唯一的ID，默认采用 [minbox-sequence](https://github.com/minbox-projects/minbox-sequence) 方式生成。
+
+如果你需要自定义生成方式，详见：[RequestIdGenerator](https://github.com/minbox-projects/message-pipe/wiki/RequestIdGenerator)
+
 ### 5. 监控执行间隔时间
 
+每个消息管道在创建后都会创建一个`MessagePipeMonitor`实例，该实例主要是来监控消息管道内是否有剩余未分发的消息（`Message`），如果存在则一次性进行分发完毕。
+
+默认为：10秒，执行一次消息监控。
+
+> 注意事项：消息监控在执行分发时会阻塞调度单个分发消息逻辑，防止出现分发错误问题。
+
 ### 6. 编解码器
+
+由于消息管道（`MessagePipe`）内部是通过`Redisson`的`RBlockingQueue`分布式阻塞队列进行实现的，所以消息的写入、获取都是由`Redisson`进行负责的，而每个消息管道写入消息时的编码方式可能会进行自定义配置。
+
+默认使用：`JsonJacksonCodec`编码器。
