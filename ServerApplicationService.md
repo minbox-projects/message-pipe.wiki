@@ -75,4 +75,21 @@ public NamingService namingService() throws NacosException {
 
 ## Grpc 方式
 
-`Grpc`是由`Google`开源的一款RPC服务框架
+`Grpc`是由`Google`开源的一款RPC服务框架。
+
+服务端集成`Grpc`的主要目的是实现`心跳检查`、`服务注册`、`消息分发`等功能，因此我们如果采用`GRPC`的方式启动服务端时会对应的启动一个服务监听，而这个监听是服务端（`Server`）与客户端（`Client`）之间通信的桥梁。
+
+### 服务注册
+
+客户端启动后会通过配置的服务端地址以及端口号进行自动注册服务，而注册的逻辑则在`GRpcServerApplicationService#register`方法内，该方法内只是为客户端生成唯一的ID以及缓存客户端的基本信息（IP、Port）等，而真正维护客户端服务状态的逻辑则是通过发布`ServiceEvent`事件的方式交由`ClientServiceDiscovery`进行统一维护。
+
+```java
+// Publish ServiceEvent
+ServiceEvent serviceEvent = new ServiceEvent(this, ServiceEventType.REGISTER, Arrays.asList(client));
+applicationEventPublisher.publishEvent(serviceEvent);
+```
+
+
+
+### 心跳检查
+
