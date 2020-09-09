@@ -33,6 +33,35 @@ protected Set<String> regexGetClientIds(String pipeName) {
 
 ## 2. ServiceEvent监听
 
+```java
+/**
+ * Listen for {@link ServiceEvent}
+ * <p>
+ * Process client services according to different event types
+ *
+ * @param event The {@link ServiceEvent} instance
+ */
+@Override
+public void onApplicationEvent(ServiceEvent event) {
+    ServiceEventType eventType = event.getServiceEventType();
+    List<ClientInformation> clients = event.getClients();
+    switch (eventType) {
+        case REGISTER:
+            this.handingRegister(clients);
+            break;
+        case HEART_BEAT:
+            this.handingHeartBeat(clients);
+            break;
+        case RESET_INSTANCE:
+            this.handingResetInstances(clients);
+            break;
+        case EXPIRE:
+            this.handingExpired();
+            break;
+    }
+}
+```
+
 `ServiceEvent`事件监听是在`ClientServiceDiscovery`类内实现的具体业务逻辑处理，所支持的`ServiceEventType`详见：[ServiceEventType](https://github.com/minbox-projects/message-pipe/wiki/ServiceEventType)
 
 ### 2.1 注册客户端
