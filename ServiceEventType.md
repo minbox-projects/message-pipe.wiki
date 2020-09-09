@@ -1,4 +1,4 @@
-`ServiceEventType`是定义发布`ServiceEvent`事件的类型，表示本次发布`ServiceEvent`事件所需要处理的不同业务逻辑，目前`ServiceEventType`枚举定义内容如下所示：
+`ServiceEventType`是定义发布`ServiceEvent`事件的类型，表示本次发布`ServiceEvent`事件用于维护客户端服务状态的业务逻辑，目前`ServiceEventType`枚举定义内容如下所示：
 
 - **REGISTER**
 - **HEART_BEAT**
@@ -6,6 +6,10 @@
 - **EXPIRE**
 
 ## REGISTER（注册客户端）
+
+该事件用于处理 **注册新客户端** 业务逻辑。
+
+使用`Grpc`方式启动客户端（`Client`）时，会根据配置服务端的`IP地址`、`Port端口号`进行发送注册请求，而服务端接收到注册请求后发布`ServiceEventType#REGISTER`类型的`ServiceEvent`事件。
 
 ## HEART_BEAT（心跳检查）
 
