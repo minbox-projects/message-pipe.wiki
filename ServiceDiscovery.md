@@ -117,3 +117,28 @@ protected void handingResetInstances(List<ClientInformation> clients) {
 
 ### 2.4 设置客户端过期
 
+```java
+/**
+ * Dealing with client expiration
+ */
+protected void handingExpired() {
+    if (!ObjectUtils.isEmpty(CLIENTS)) {
+        Long currentTime = System.currentTimeMillis();
+        CLIENTS.values().stream().forEach(client -> {
+            String clientId = client.getClientId();
+            long intervalSeconds = (currentTime - client.getLastReportTime()) / 1000;
+            if (intervalSeconds > serverConfiguration.getExpiredExcludeThresholdSeconds()
+                    && ClientStatus.ON_LINE.equals(client.getStatus())) {
+                client.setStatus(ClientStatus.OFF_LINE);
+                log.info("MessagePipe Client：{}，status updated to offline.", clientId);
+            } else if (intervalSeconds <= serverConfiguration.getExpiredExcludeThresholdSeconds()
+                    && ClientStatus.OFF_LINE.equals(client.getStatus())) {
+                client.setStatus(ClientStatus.ON_LINE);
+                log.info("MessagePipe Client：{}，status updated to online.", clientId);
+            }
+        });
+    }
+}
+```
+
+如果通过`ServerServiceType#GRPC`方式启动服务端（`Server`），会在`GRpcServerApplicationService`启动服务入口类内创建一个定时调度线程池，默认每间隔10秒执行一次过期的客户端服务剔除，届时就会发布`ServiceEventType#EXPIRE`类型的服务事件，从而调用`#handingExpired`方法来处理剔除过期客户端逻辑。
