@@ -71,7 +71,49 @@ protected void registerService(ClientInformation information) {
 
 ### 2.2 心跳检查
 
+```java
+/**
+ * Update the last heartbeat time of the client
+ * <p>
+ * When receiving the heartbeat, if the client is not registered, perform registration
+ *
+ * @param clients List of clients waiting to update their heartbeat time
+ */
+protected void handingHeartBeat(List<ClientInformation> clients) {
+    Long currentTime = System.currentTimeMillis();
+    clients.stream().forEach(client -> {
+        log.debug("Receiving client: {}, heartbeat sent.", client.getClientId());
+        ClientInformation cacheClient = CLIENTS.get(client.getClientId());
+        if (ObjectUtils.isEmpty(cacheClient)) {
+            client.setLastReportTime(currentTime);
+            this.registerService(client);
+        } else {
+            cacheClient.setLastReportTime(currentTime);
+        }
+    });
+}
+```
+
+客户端（`Client`）如果在线，定时会向服务端（`Server`）发送心跳包，服务端接收后会将本次上报时间（毫秒）更新到内存集合的客户端实例（`ClientInformation`）中，最后上报时间是剔除过期客户端的重要依据。
+
 ### 2.3 重置缓存客户端列表
+
+```java
+/**
+ * Handling reset client instance collection
+ *
+ * @param clients Client list after reset
+ * @see ServiceEventType#RESET_INSTANCE
+ */
+protected void handingResetInstances(List<ClientInformation> clients) {
+    this.CLIENTS.clear();
+    this.PIPE_CLIENTS.clear();
+    clients.stream().forEach(client -> this.registerService(client));
+    log.info("Client collection, reset instance list is complete.");
+}
+```
+
+该处理逻辑只有在`ServerServiceType#NACOS`配置方式时才会被调用，服务端（`Server`）启动后会订阅NamingService的服务变动，如果出现变动就在第一时间通知到消息管道的服务端，收到通知后就会调用该方法来重置本地缓存的客户端列表。
 
 ### 2.4 设置客户端过期
 
