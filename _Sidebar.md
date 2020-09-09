@@ -5,6 +5,7 @@
   * [ServerConfiguration](https://github.com/minbox-projects/message-pipe/wiki/ServerConfiguration)
   * [MessagePipe](https://github.com/minbox-projects/message-pipe/wiki/MessagePipe)
   * [MessagePipeConfiguration](https://github.com/minbox-projects/message-pipe/wiki/MessagePipeConfiguration)
+  * [ExceptionHandler](https://github.com/minbox-projects/message-pipe/wiki/ExceptionHandler)
   * [MessagePipeManager](https://github.com/minbox-projects/message-pipe/wiki/MessagePipeManager)
   * [MessagePipeScheduler](https://github.com/minbox-projects/message-pipe/wiki/MessagePipeScheduler)
   * [MessagePipeMonitor](https://github.com/minbox-projects/message-pipe/wiki/MessagePipeMonitor)
