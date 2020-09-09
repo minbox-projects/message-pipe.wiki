@@ -38,61 +38,7 @@ MessagePipeConfiguration.LockTime lockTime = new MessagePipeConfiguration.LockTi
 
 异常处理器（`ExceptionHandler`）配置分发消息时遇到异常后的处理方式，默认为：`ConsoleExceptionHandler`（仅在控制台输出异常堆栈信息）。
 
-#### 2.1 自定义异常处理器
-
-我们可以通过实现`ExceptionHandler`接口来自定义遇到消息处理异常后的业务逻辑，如下所示：
-
-```java
-/**
- * 自定义邮件通知{@link ExceptionHandler}
- *
- * @author 恒宇少年
- */
-@Component
-@Slf4j
-public class EmailNotificationExceptionHandler implements ExceptionHandler {
-    @Override
-    public void handleException(Exception exception, Object target) {
-        // 处理的消息对象，该对象可能为空
-        if (!ObjectUtils.isEmpty(target)) {
-            Message message = (Message) target;
-            log.info("消息内容：{}", JsonUtils.objectToJson(message));
-        }
-        // 输出异常堆栈
-        log.error(exception.getMessage(), exception);
-        // 处理邮件通知逻辑
-    }
-}
-```
-
-#### 2.2 替换默认异常处理器
-
-````java
-@Configuration
-@EnableMessagePipeServer(serverType = ServerServiceType.NACOS)
-public class MessagePipeServerConfiguration {
-    /**
-     * 邮件通知异常处理
-     */
-    @Autowired
-    private EmailNotificationExceptionHandler emailNotificationExceptionHandler;
-
-    /**
-     * 实例化消息管道全局配置
-     *
-     * @return The {@link MessagePipeConfiguration} instance
-     */
-    @Bean
-    public MessagePipeConfiguration messagePipeConfiguration() {
-        MessagePipeConfiguration configuration = MessagePipeConfiguration.defaultConfiguration();
-        // 配置替换默认的异常处理器
-        configuration
-                .setExceptionHandler(emailNotificationExceptionHandler)
-        return configuration;
-    }
-}
-````
-
+详见：[ExceptionHandler](https://github.com/minbox-projects/message-pipe/wiki/ExceptionHandler)
 
 
 ### 3. 客户端负载均衡策略
