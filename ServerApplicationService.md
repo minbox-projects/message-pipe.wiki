@@ -79,9 +79,21 @@ public NamingService namingService() throws NacosException {
 
 服务端集成`Grpc`的主要目的是实现`心跳检查`、`服务注册`、`消息分发`等功能，因此我们如果采用`GRPC`的方式启动服务端时会对应的启动一个服务监听，而这个监听是服务端（`Server`）与客户端（`Client`）之间通信的桥梁。
 
+### 启用 Grpc 服务监听
+
+```java
+@Configuration
+@EnableMessagePipeServer(serverType = ServerServiceType.GRPC)
+public class MessagePipeServerConfiguration {
+  // ...
+}
+```
+
 ### 服务注册
 
-客户端启动后会通过配置的服务端地址以及端口号进行自动注册服务，而注册的逻辑则在`GRpcServerApplicationService#register`方法内，该方法内只是为客户端生成唯一的ID以及缓存客户端的基本信息（IP、Port）等，而真正维护客户端服务状态的逻辑则是通过发布`ServiceEvent`事件的方式交由`ClientServiceDiscovery`进行统一维护。
+客户端启动后会通过配置的服务端地址以及端口号进行自动注册服务，而注册的逻辑则在`GRpcServerApplicationService#register`方法内，该方法内只是为客户端生成唯一的ID以及缓存客户端的基本信息（IP、Port）等。
+
+真正维护客户端服务状态的逻辑则是通过发布`ServiceEvent`事件的方式交由`ClientServiceDiscovery`进行统一调度处理。
 
 ```java
 // Publish ServiceEvent
@@ -89,7 +101,15 @@ ServiceEvent serviceEvent = new ServiceEvent(this, ServiceEventType.REGISTER, Ar
 applicationEventPublisher.publishEvent(serviceEvent);
 ```
 
-
-
 ### 心跳检查
+
+心跳检查的功能主要是为了分辨客户端是否健康，如果客户端长时间不进行上报心跳，则会被修改为离线、过期的状态，修改后就不会被作为分发消息的对象了。
+
+服务端接收到心跳后同样会发布`ServiceEvent`服务事件，来告知`ClientServiceDiscovery`进行维护该客户端的状态。
+
+```java
+// Publish heart beat event
+ServiceEvent serviceEvent = new ServiceEvent(this, ServiceEventType.HEART_BEAT, Arrays.asList(client));
+applicationEventPublisher.publishEvent(serviceEvent);
+```
 
