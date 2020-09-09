@@ -34,7 +34,10 @@ public @interface EnableMessagePipeServer {
 
 在`ServerApplicationServiceSelector`内会根据`ServerServiceType`配置的值来进行选择实例化不同的`ServerApplicationService`。
 
-## Nacos
+- `ServerServiceType.GRPC` 会对应实例化 `GRpcServerApplicationService`
+- `ServerServiceType.NACOS` 会对应实例化 `NacosServerApplicationService`
+
+## Nacos 方式
 
 `Nacos`的方式并不是在本地启动一个指定端口号的服务监听，而是通过订阅（`subscribe`）NamingService的服务列表变动监听来实现服务端本地缓存的客户端列表与`Nacos Server`服务列表实现实时同步。
 
@@ -48,8 +51,28 @@ public class MessagePipeServerConfiguration {
 }
 ```
 
+### 配置NamingService
 
+既然需要使用`Nacos`方式来读取客户端服务列表，而且上面也提到了采用的订阅的方式来获取客户端服务列表，那么我们需要在项目中实例化`NamingService`实例，如下所示：
 
+```java
+/**
+ * 配置{@link NamingService}服务实例
+ *
+ * @return The {@link NamingService} instance
+ * @throws NacosException
+ */
+@Bean
+public NamingService namingService() throws NacosException {
+    Properties properties = new Properties();
+    properties.put(PropertyKeyConst.USERNAME, "nacos");
+    properties.put(PropertyKeyConst.PASSWORD, "nacos");
+    // 免费开放Nacos服务，详情查看：https://blog.yuqiyu.com/open-nacos-server.html
+    properties.put(PropertyKeyConst.SERVER_ADDR, "open.nacos.yuqiyu.com:80");
+    return NacosFactory.createNamingService(properties);
+}
+```
 
+## Grpc 方式
 
-## Grpc
+`Grpc`是由`Google`开源的一款RPC服务框架
