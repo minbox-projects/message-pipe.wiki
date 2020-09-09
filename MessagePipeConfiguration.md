@@ -47,42 +47,7 @@ MessagePipeConfiguration.LockTime lockTime = new MessagePipeConfiguration.LockTi
 
 负载均衡策略是通过实现`ClientLoadBalanceStrategy`接口来完成的，默认采用的随机方式（`RandomWeightedStrategy`）的负载均衡策略。
 
-#### 3.1 自定义负载策略
-
-通过实现`ClientLoadBalanceStrategy`接口即可完成自定义策略，如下所示：
-
-```java
-/**
- * 平滑负载均衡策略
- *
- * @author 恒宇少年
- */
-public class SmoothClientLoadBalanceStrategy implements ClientLoadBalanceStrategy {
-    @Override
-    public ClientInformation lookup(List<ClientInformation> clients) throws MessagePipeException {
-        if (!ObjectUtils.isEmpty(clients)) {
-            // 实现平滑过渡负载均衡策略逻辑
-        }
-        // 不存在符合的客户端时，可以返回null
-        return null;
-    }
-}
-```
-
-#### 3.2 使用自定义负载策略
-
-```java
-@Bean
-public MessagePipeConfiguration messagePipeConfiguration() {
-    MessagePipeConfiguration configuration = MessagePipeConfiguration.defaultConfiguration();
-    configuration
-            // 使用自定义的客户端负载均衡策略
-            .setLoadBalanceStrategy(new SmoothClientLoadBalanceStrategy())
-    return configuration;
-}
-```
-
-> `MessagePipeConfiguration#setLoadBalanceStrategy`方法可以通过直接new实例设置也可以通过IOC注入的方式设置。
+详见：[ClientLoadBalanceStrategy](https://github.com/minbox-projects/message-pipe/wiki/ClientLoadBalanceStrategy)
 
 ### 4. 请求ID生成器
 
