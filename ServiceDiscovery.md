@@ -33,7 +33,41 @@ protected Set<String> regexGetClientIds(String pipeName) {
 
 ## 2. ServiceEvent监听
 
+`ServiceEvent`事件监听是在`ClientServiceDiscovery`类内实现的具体业务逻辑处理，所支持的`ServiceEventType`详见：[ServiceEventType](https://github.com/minbox-projects/message-pipe/wiki/ServiceEventType)
+
 ### 2.1 注册客户端
+
+```java
+/**
+ * Register a service
+ * <p>
+ * Cache client information in a local collection
+ * The relationship between the binding pipeline and the client
+ *
+ * @param information The client information
+ */
+protected void registerService(ClientInformation information) {
+    information.setStatus(ClientStatus.ON_LINE);
+    this.CLIENTS.put(information.getClientId(), information);
+    String[] bindingPipeNames = information.getBindingPipeNames();
+    if (!ObjectUtils.isEmpty(bindingPipeNames)) {
+        for (String pipeName : bindingPipeNames) {
+            Set<String> pipeBindClientIds = PIPE_CLIENTS.get(pipeName);
+            pipeBindClientIds = Optional.ofNullable(pipeBindClientIds).orElse(new HashSet<>());
+            pipeBindClientIds.add(information.getClientId());
+            PIPE_CLIENTS.put(pipeName, pipeBindClientIds);
+            log.info("Client, Pipe: {}, IP: {}, Port: {}, registration is successful.",
+                    pipeName, information.getAddress(), information.getPort());
+        }
+    }
+}
+```
+
+首先新注册的客户端的状态为设置为上线（`ON_LINE`）。
+
+然后并将客户端的基本信息缓存到本地内存集合中（`CLIENTS`），方便其他方法获取使用。
+
+最后根据注册客户端时携带的已绑定的消息管道名称列表进行关系映射绑定，存放到`PIPE_CLIENTS`二级集合内，提供给`#lookup`方法使用。
 
 ### 2.2 心跳检查
 
