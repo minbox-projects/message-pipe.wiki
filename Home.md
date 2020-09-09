@@ -1,5 +1,4 @@
-[![](https://img.shields.io/maven-central/v/org.minbox.framework/message-pipe-bom.svg?label=Maven%20Central)](https://search.maven.org/artifact/org.minbox.framework/message-pipe-bom/1.0.1.RELEASE/pom)
-* Server
+* 服务端（`Server`）相关文档
   * [ServerApplicationService](https://github.com/minbox-projects/message-pipe/wiki/ServerApplicationService)
   * [ServiceEventType](https://github.com/minbox-projects/message-pipe/wiki/ServiceEventType)
   * [ServerConfiguration](https://github.com/minbox-projects/message-pipe/wiki/ServerConfiguration)
@@ -13,7 +12,7 @@
   * [ClientLoadBalanceStrategy](https://github.com/minbox-projects/message-pipe/wiki/ClientLoadBalanceStrategy)
   * [RequestIdGenerator](https://github.com/minbox-projects/message-pipe/wiki/RequestIdGenerator)
   * [PushMessageEvent](https://github.com/minbox-projects/message-pipe/wiki/PushMessageEvent)
-* Client
+* 客户端（Client）相关文档
   * [RegistrarService](https://github.com/minbox-projects/message-pipe/wiki/RegistrarService)
   * [ClientConfiguration](https://github.com/minbox-projects/message-pipe/wiki/ClientConfiguration)
   * [MessageProcessor](https://github.com/minbox-projects/message-pipe/wiki/MessageProcessor)
