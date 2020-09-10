@@ -40,7 +40,7 @@ public void test() {
 
 ## 5. 消息管道调度器线程池
 
-在`AbstractMessagePipeManager`抽象类内定义了消息管道调度器线程池（`ExecutorService`），线程池的最大线程数量根据 [ServerConfiguration#maxMessagePipeCount](https://github.com/minbox-projects/message-pipe/wiki/ServerConfiguration#maxmessagepipecount) 配置参数定义。
+在`AbstractMessagePipeManager`抽象类内定义了消息管道调度器线程池（`SCHEDULER_SERVICE`），线程池的最大线程数量根据 [ServerConfiguration#maxMessagePipeCount](https://github.com/minbox-projects/message-pipe/wiki/ServerConfiguration#maxmessagepipecount) 配置参数定义。
 
 **AbstractMessagePipeManager#afterPropertiesSet：**
 
@@ -56,15 +56,41 @@ public void afterPropertiesSet() throws Exception {
 
 ```java
 public MessagePipe createMessagePipe(String name) {
-    // ...省略其他代码
     // Create MessagePipe Scheduler
     MessagePipeScheduler scheduler = new MessagePipeScheduler(messagePipe, distributor);
     SCHEDULER_SERVICE.submit(() -> scheduler.startup());
     log.info("MessagePipe：{}，scheduler create successfully.", name);
+    // ...省略其他代码
 }
 ```
 
-每当我们通过`#createMessagePipe`方法创建一个消息管道时，就会通过`SCHEDULER_SERVICE`线程池提交创建一个子线程来监听调度新消息。
+> 每当我们通过`#createMessagePipe`方法创建一个消息管道时，就会通过`SCHEDULER_SERVICE`线程池提交创建一个子线程来监听调度新消息。
 
 ## 6. 消息管道监控器线程池
+
+在`AbstractMessagePipeManager`抽象类内定义了消息管道监控器线程池（`MONITOR_SERVICE`），线程池的最大线程数量根据 [ServerConfiguration#maxMessagePipeCount](https://github.com/minbox-projects/message-pipe/wiki/ServerConfiguration#maxmessagepipecount) 配置参数定义。
+
+**AbstractMessagePipeManager#afterPropertiesSet：**
+
+```java
+@Override
+public void afterPropertiesSet() throws Exception {
+    MONITOR_SERVICE = Executors.newFixedThreadPool(serverConfiguration.getMaxMessagePipeCount());   
+  // ...省略其他代码
+}
+```
+
+**AbstractMessagePipeManager#createMessagePipe：**
+
+```java
+public MessagePipe createMessagePipe(String name) {
+  // Create MessagePipe Monitor
+  MessagePipeMonitor monitor = new MessagePipeMonitor(messagePipe, distributor);
+  MONITOR_SERVICE.submit(() -> monitor.startup());
+  log.info("MessagePipe：{}，monitor create successfully.", name);    
+  // ...省略其他代码
+}
+```
+
+> 每当我们通过`#createMessagePipe`方法创建一个消息管道时，就会通过`MONITOR_SERVICE`线程池提交创建一个子线程来监听监控消息管道内剩余的消息。
 
