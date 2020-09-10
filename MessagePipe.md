@@ -35,6 +35,26 @@ String queueName = LockNames.MESSAGE_QUEUE.format(pipeName);
 
 ## 5. 分布式锁名称格式
 
+每个消息管道（`MessagePipe`）在创建对象时就会通过`LockNames`枚举获取：`TakeMessage`、`PutMessage`对应锁的名称。
+
+- TAKE_MESSAGE（`%s.take.lock`）：从消息管道内获取消息时的分布式锁名称格式
+
+  ```java
+  // 消息管道名称
+  String pipeName = "test";
+  // 写入消息时的分布式锁名称
+  String putLockName = LockNames.PUT_MESSAGE.format(pipeName);
+  ```
+
+- PUT_MESSAGE（`%s.put.lock`）：写入消息管道内消息的分布式锁名称格式
+
+  ```java
+  // 消息管道名称
+  String pipeName = "test";
+  // 获取消息时的分布式锁名称
+  String putLockName = LockNames.TAKE_MESSAGE.format(pipeName);
+  ```
+
 ## 6. 线程间协作
 
 ## 7. 异常处理
