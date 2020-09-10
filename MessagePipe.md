@@ -42,8 +42,8 @@ String queueName = LockNames.MESSAGE_QUEUE.format(pipeName);
   ```java
   // 消息管道名称
   String pipeName = "test";
-  // 写入消息时的分布式锁名称
-  String putLockName = LockNames.PUT_MESSAGE.format(pipeName);
+  // 获取消息时的分布式锁名称，test.take.lock
+  String putLockName = LockNames.TAKE_MESSAGE.format(pipeName);
   ```
 
 - PUT_MESSAGE（`%s.put.lock`）：写入消息管道内消息的分布式锁名称格式
@@ -51,10 +51,28 @@ String queueName = LockNames.MESSAGE_QUEUE.format(pipeName);
   ```java
   // 消息管道名称
   String pipeName = "test";
-  // 获取消息时的分布式锁名称
-  String putLockName = LockNames.TAKE_MESSAGE.format(pipeName);
+  // 写入消息时的分布式锁名称，test.put.lock
+  String putLockName = LockNames.PUT_MESSAGE.format(pipeName);
   ```
 
 ## 6. 线程间协作
+
+消息管道（`MessagePipe`）在实例化后会分别在`调度器线程池`、`监听器线程池`内创建一个子线程，为消息管道完成不同的工作使命。
+
+### 6.1 消息管道调度器线程
+
+消息管道调度器（`MessagePipeScheduler`）主要完成消息的主动调度，而等待新消息产生的方式则是`while(true)`的方式，但是为了CPU使用率的优化，所以消息调度器线程一旦创建后就会进入`wait`状态。
+
+每当我们调用`MessagePipe#putLast`方法时，消息调度器线程才会被唤醒，进行处理调度分发消息到客户端，当处理完消息后会再次进入`wait`状态，等待下一次被唤醒。
+
+详见：[MessagePipeScheduler](https://github.com/minbox-projects/message-pipe/wiki/MessagePipeScheduler)
+
+### 6.2 消息管道监控器线程
+
+消息管道监控器（`MessagePipeMonitor`）主要完成监控消息管道（`Message`）内是否还存在未处理的消息，如果存在则会一次性全部进行分发到客户端，在这个分发的过程中消息管道调度器（`MessagePipeScheduler`）会进入`wait`状态，不会相互干扰。
+
+消息管道监控器默认每间隔：**10秒** 执行一次，执行完成后就会进入`sleep`状态。
+
+详见：[MessagePipeMonitor](https://github.com/minbox-projects/message-pipe/wiki/MessagePipeMonitor)
 
 ## 7. 异常处理
