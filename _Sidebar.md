@@ -9,6 +9,7 @@
   * [MessagePipeScheduler](https://github.com/minbox-projects/message-pipe/wiki/MessagePipeScheduler)
   * [MessagePipeMonitor](https://github.com/minbox-projects/message-pipe/wiki/MessagePipeMonitor)
   * [MessagePipeDistributor](https://github.com/minbox-projects/message-pipe/wiki/MessagePipeDistributor)
+  * [MessagePipeLoader](https://github.com/minbox-projects/message-pipe/wiki/MessagePipeLoader)
   * [ServiceDiscovery](https://github.com/minbox-projects/message-pipe/wiki/ServiceDiscovery)
   * [ClientLoadBalanceStrategy](https://github.com/minbox-projects/message-pipe/wiki/ClientLoadBalanceStrategy)
   * [RequestIdGenerator](https://github.com/minbox-projects/message-pipe/wiki/RequestIdGenerator)
