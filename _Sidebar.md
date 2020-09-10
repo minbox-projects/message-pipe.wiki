@@ -1,4 +1,3 @@
-[![](https://img.shields.io/maven-central/v/org.minbox.framework/message-pipe-bom.svg?label=Maven%20Central)](https://search.maven.org/artifact/org.minbox.framework/message-pipe-bom/1.0.1.RELEASE/pom)
 * Server
   * [ServerApplicationService](https://github.com/minbox-projects/message-pipe/wiki/ServerApplicationService)
   * [ServiceEventType](https://github.com/minbox-projects/message-pipe/wiki/ServiceEventType)
