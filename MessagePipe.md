@@ -76,3 +76,5 @@ String queueName = LockNames.MESSAGE_QUEUE.format(pipeName);
 详见：[MessagePipeMonitor](https://github.com/minbox-projects/message-pipe/wiki/MessagePipeMonitor)
 
 ## 7. 异常处理
+
+每当我们调用消息管道（`MessagePipe`）内相关处理消息的方法时，如果一旦出现了异常会进行捕获处理，然后交给异常处理器 [ExceptionHandler](https://github.com/minbox-projects/message-pipe/wiki/ExceptionHandler) 进行具体异常逻辑处理。
