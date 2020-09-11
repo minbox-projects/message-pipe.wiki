@@ -20,6 +20,45 @@
 
 ## 2. 注册服务选择器
 
+既然上面我们通过`@EnableMessagePipeClient`注解的`serverType`参数进行配置了注册方式，那么具体是通过方式来实例化对应的启动服务类的呢？
+
+**@EnableMessagePipeClient部分源码：**
+
+```java
+@Import({MessagePipeClientImportBeanDefinitionRegistrar.class, RegistrarServiceSelector.class})
+```
+
+我们可以看到通过`@Import`注解引入了其他两个类，其中一个是 **ImportSelector** 接口的实现类。
+
+**RegistrarServiceSelector源码：**
+
+```java
+@Slf4j
+public class RegistrarServiceSelector implements ImportSelector {
+    /**
+     * The name of {@link ServerServiceType} attributes in {@link EnableMessagePipeClient}
+     */
+    private static final String REGISTRAR_TYPE_ATTRIBUTE_NAME = "serverType";
+
+    @Override
+    public String[] selectImports(AnnotationMetadata importingClassMetadata) {
+        Map<String, Object> annotationAttributes =
+                importingClassMetadata.getAnnotationAttributes(EnableMessagePipeClient.class.getName());
+        ServerServiceType serverServiceType = (ServerServiceType) annotationAttributes.get(REGISTRAR_TYPE_ATTRIBUTE_NAME);
+        log.info("Use the [{}] method to register the Client service", serverServiceType);
+        switch (serverServiceType) {
+            case GRPC:
+                return new String[]{GRpcRegistrarService.class.getName()};
+            case NACOS:
+                return new String[]{NacosRegistrarService.class.getName()};
+        }
+        throw new MessagePipeException("Unsupported ServerServiceType：" + serverServiceType);
+    }
+}
+```
+
+通过查看源码可以发现选择注册服务的方式完全是根据`@EnableMessagePipeClient#serverType`参数值而决定的。
+
 ## 3. Nacos方式服务
 
 ## 4. GRPC方式服务
