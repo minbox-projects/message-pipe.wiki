@@ -1,62 +1,82 @@
-**ClientConfiguration** 提供了一些定制配置消息处理客户端（`Client`）的相关参数。
+客户端（`Client`）在启动时会根据`@EnableMessagePipeClient`的配置来选择使用不同的方式进行注册客户端服务，注册成功后才可以接受服务端（`Server`）的消息分发。
 
-## 配置示例
+## 1. 注册服务类型
 
-我们只需要将`ClientConfiguration`配置类注册到Spring IOC容器就可以了，注册的方式有多种，下面是`@Bean`方式：
+- **ServerServiceType#NACOS**
+
+  ```java
+  @EnableMessagePipeClient(serverType = ServerServiceType.NACOS)
+  ```
+
+  将客户端（`Client`）注册到`Nacos Server`服务上，由于服务端（`Server`）针对NamingService有服务变动订阅通知，所以可以在第一时间将客户端缓存到服务端本地，并将客户端与消息管道进行绑定。
+
+- **ServerServiceType#GRPC**
+
+  ```java
+  @EnableMessagePipeClient(serverType = ServerServiceType.GRPC)
+  ```
+
+  基于Google提供的GRPC服务框架实现，客户端启动时会根据服务端的IP、Port进行注册，注册成功后默认每间隔10秒发送一次心跳包，告知服务端（`Server`）当前自己的运行状态。
+
+## 2. 注册服务选择器
+
+既然上面我们通过`@EnableMessagePipeClient`注解的`serverType`参数进行配置了注册方式，那么具体是通过方式来实例化对应的启动服务类的呢？
+
+**@EnableMessagePipeClient部分源码：**
 
 ```java
-/**
- * 实例化{@link ClientConfiguration}配置对象
- *
- * @return The {@link ClientConfiguration} instance
- */
-@Bean
-public ClientConfiguration clientConfiguration() {
-    return new ClientConfiguration()
-      			// 配置Server地址
-            .setServerAddress("127.0.0.1")
-      			// 配置Server端口号
-            .setServerPort(5200)
-      			// 配置本地客户端端口号
-            .setLocalPort(5201);
+// ...
+@Import({MessagePipeClientImportBeanDefinitionRegistrar.class, RegistrarServiceSelector.class})
+// ...
+```
+
+我们可以看到通过`@Import`注解引入了其他两个类，其中一个是 **ImportSelector** 接口的实现类。
+
+**RegistrarServiceSelector源码：**
+
+```java
+@Slf4j
+public class RegistrarServiceSelector implements ImportSelector {
+    /**
+     * The name of {@link ServerServiceType} attributes in {@link EnableMessagePipeClient}
+     */
+    private static final String REGISTRAR_TYPE_ATTRIBUTE_NAME = "serverType";
+
+    @Override
+    public String[] selectImports(AnnotationMetadata importingClassMetadata) {
+        Map<String, Object> annotationAttributes =
+                importingClassMetadata.getAnnotationAttributes(EnableMessagePipeClient.class.getName());
+        ServerServiceType serverServiceType = (ServerServiceType) annotationAttributes.get(REGISTRAR_TYPE_ATTRIBUTE_NAME);
+        log.info("Use the [{}] method to register the Client service", serverServiceType);
+        switch (serverServiceType) {
+            case GRPC:
+                return new String[]{GRpcRegistrarService.class.getName()};
+            case NACOS:
+                return new String[]{NacosRegistrarService.class.getName()};
+        }
+        throw new MessagePipeException("Unsupported ServerServiceType：" + serverServiceType);
+    }
 }
 ```
 
-## 配置参数
+通过查看源码可以发现选择注册服务的方式完全是根据`@EnableMessagePipeClient#serverType`参数值而决定的。
 
-### localPort
+## 3. Nacos方式服务
 
-本地客户端（`Client`）的端口号，默认为：**5201**。
+如果通过Nacos方式启动客户端服务时，主要是通过`NacosRegistrarService`类进行完成注册。
 
-### localHost
+注册Nacos服务时需要`NamingService`实例，如果客户端项目SpringIOC容器内不存在`NamingService`实例，则会使用`NacosFactory#createNamingService`方法创建新的实例（该NamingService实例并不会注册到Spring IOC容器内）
 
-本地客户端（`Client`）的IP地址，默认读取网卡的Ipv4地址。
+如果客户端项目正常停止后会调用`NamingService#deregisterInstance`方法取消注册客户端在`Nacos Server`的服务。
 
-### serverAddress
+> 注意事项：nacos-client v1.3.2版本之前元数据不支持特殊字符的形式传递，也就是支持正则表达式的消息管道时可能会存在问题。
 
-配置连接到服务端（`Server`）的Ipv4地址，默认为：**localhost**
+配置参数详见：[ClientConfiguration](https://github.com/minbox-projects/message-pipe/wiki/ClientConfiguration)
 
-> 注意事项：该参数仅在GRPC方式启动客户端时生效
+## 4. GRPC方式服务
 
-### serverPort
+如果通过Grpc的方式启动客户端（`Client`）服务时，主要是通过`GRpcRegistrarService`类进行完成注册。
 
-配置连接到服务端（`Server`）的端口号，默认为：**5200**
+客户端项目在启动时会根据`ClientConfiguration#serverAddress`、`ClientConfiguration#serverPort`配置信息进行尝试注册到服务端（`Server`），注册成功后会开启一个调度线程池（`ScheduledExecutorService`）来定时向服务端发送心跳包。
 
-> 注意事项：该参数仅在GRPC方式启动客户端时生效
-
-### retryRegisterTimes
-
-客户端（`Client`）如果连接到服务端（`Server`）失败，该参数是配置重试的次数，默认为：**3**
-
-> 注意事项：该参数仅在GRPC方式启动客户端时生效
-
-### retryRegisterIntervalMilliSeconds
-
-每次重试连接到服务端（`Server`）的间隔时间，单位：`毫秒`，默认为：**1000**
-
-> 注意事项：该参数仅在GRPC方式启动客户端时生效
-
-### heartBeatIntervalSeconds
-
-向服务端（`Server`）发送心跳的时间间隔，单位：`秒`，默认为：**10**
-
+配置参数详见：[ClientConfiguration](
