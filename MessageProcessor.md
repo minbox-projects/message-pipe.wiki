@@ -76,3 +76,36 @@ public synchronized MessageProcessor getMessageProcessor(String pipeName) {
 
 ## 4. 什么时候被调用？
 
+客户端（`Client`）在启动时同样会通过`Grpc`创建一个服务，而这个服务就是为了接收服务端（`Server`）分发的消息而创建的。
+
+**ReceiveMessageService#messageProcessing方法源码：**
+
+```java
+@Override
+public void messageProcessing(MessageRequest request, StreamObserver<MessageResponse> responseObserver) {
+    MessageResponseBody responseBody = new MessageResponseBody();
+    try {
+        String requestJsonBody = request.getBody();
+        MessageRequestBody requestBody = JsonUtils.jsonToObject(requestJsonBody, MessageRequestBody.class);
+        String requestId = requestBody.getRequestId();
+        requestBody.setRequestId(requestId);
+        String pipeName = requestBody.getPipeName();
+        Message message = requestBody.getMessage();
+        // 获取消息管道绑定的MessageProcessor
+        MessageProcessor processor = messageProcessorManager.getMessageProcessor(pipeName);
+        // 将消息分配给MessageProcessor并执行处理，并将执行的结果反馈给服务端
+        boolean result = processor.processing(pipeName, requestId, message);
+        responseBody.setStatus(result ? MessageResponseStatus.SUCCESS : MessageResponseStatus.ERROR);
+    } catch (Exception e) {
+        responseBody.setStatus(MessageResponseStatus.ERROR);
+        log.error(e.getMessage(), e);
+    } finally {
+        String responseJsonBody = JsonUtils.objectToJson(responseBody);
+        MessageResponse response = MessageResponse.newBuilder().setBody(responseJsonBody).build();
+        responseObserver.onNext(response);
+        responseObserver.onCompleted();
+    }
+}
+```
+
+在上面方法中，通过`MessageProcessorManager#getMessageProcessor`方法获取消息管道所绑定的消息处理器（`MessageProcessor`），消息处理完成后会将结果（`result`）反馈给服务端，服务端再决定本条消息的删除、重试分发等操作。
