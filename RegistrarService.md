@@ -25,7 +25,9 @@
 **@EnableMessagePipeClient部分源码：**
 
 ```java
+// ...
 @Import({MessagePipeClientImportBeanDefinitionRegistrar.class, RegistrarServiceSelector.class})
+// ...
 ```
 
 我们可以看到通过`@Import`注解引入了其他两个类，其中一个是 **ImportSelector** 接口的实现类。
@@ -60,6 +62,14 @@ public class RegistrarServiceSelector implements ImportSelector {
 通过查看源码可以发现选择注册服务的方式完全是根据`@EnableMessagePipeClient#serverType`参数值而决定的。
 
 ## 3. Nacos方式服务
+
+如果通过Nacos方式启动客户端服务时，主要是通过`NacosRegistrarService`类进行完成的。
+
+注册Nacos服务时需要`NamingService`实例，如果客户端项目SpringIOC容器内不存在`NamingService`实例，则会使用`NacosFactory#createNamingService`方法创建新的实例（该NamingService实例并不会注册到Spring IOC容器内）
+
+如果客户端项目正常停止后会调用`NamingService#deregisterInstance`方法取消注册客户端在`Nacos Server`的服务。
+
+> 注意事项：nacos-client v1.3.2版本之前元数据不支持特殊字符的形式传递，也就是支持正则表达式的消息管道时可能会存在问题。
 
 ## 4. GRPC方式服务
 
