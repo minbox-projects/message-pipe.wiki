@@ -36,17 +36,25 @@ public ClientConfiguration clientConfiguration() {
 
 配置连接到服务端（`Server`）的Ipv4地址，默认为：**localhost**
 
+> 注意事项：该参数仅在GRPC方式启动客户端时生效
+
 ### serverPort
 
 配置连接到服务端（`Server`）的端口号，默认为：**5200**
+
+> 注意事项：该参数仅在GRPC方式启动客户端时生效
 
 ### retryRegisterTimes
 
 客户端（`Client`）如果连接到服务端（`Server`）失败，该参数是配置重试的次数，默认为：**3**
 
+> 注意事项：该参数仅在GRPC方式启动客户端时生效
+
 ### retryRegisterIntervalMilliSeconds
 
 每次重试连接到服务端（`Server`）的间隔时间，单位：`毫秒`，默认为：**1000**
+
+> 注意事项：该参数仅在GRPC方式启动客户端时生效
 
 ### heartBeatIntervalSeconds
 
